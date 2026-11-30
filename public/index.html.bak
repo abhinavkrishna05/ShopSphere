@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopSphere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E1B4D;--blue:#2B44FF;--blued:#1D2FC4;--sun:#FFC933;--bg:#F3F5FF;--mut:#5B6488;--line:#E1E5F5;--red:#E5484D;--grn:#14A44D}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;margin:0;letter-spacing:-.02em}
+h2{font-size:28px;margin-bottom:14px}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px 20px}
+.logo{font:800 22px 'Bricolage Grotesque',sans-serif;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
+.logo i{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--blue) 55%,var(--sun) 55%)}
+nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 16px;background:var(--blue);color:#fff;cursor:pointer;transition:background .15s}
+button:hover{background:var(--blued)}
+nav button{background:none;color:var(--mut);padding:8px 13px;border-radius:999px;font-weight:500;white-space:nowrap}
+nav button:hover{background:var(--bg)}
+nav button.on,nav button.on:hover{background:var(--ink);color:#fff}
+.bd{background:var(--sun);color:var(--ink);border-radius:999px;padding:0 7px;margin-left:5px;font-size:12px;font-weight:700}
+button.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+button.ghost:hover{background:var(--bg)}
+button.del{background:#FDECEC;color:var(--red)}
+button.del:hover{background:#FAD5D6}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);max-width:100%}
+input:focus,select:focus{border-color:var(--blue)}
+main{max-width:1120px;margin:0 auto;padding:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.hero{background:var(--blue);color:#fff;border-radius:24px;padding:38px 32px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(30px,5vw,50px);line-height:1.04;max-width:15ch;position:relative}
+.hero p{margin:10px 0 20px;opacity:.88;max-width:42ch;position:relative}
+.hero::after{content:'🛍️';position:absolute;right:-50px;top:-50px;width:280px;height:280px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:84px;padding:60px 0 0 0}
+.sb{display:flex;gap:6px;max-width:520px;background:#fff;padding:6px;border-radius:14px;position:relative;z-index:1}
+.sb input{flex:1;border:0;min-width:0}
+.sb button{background:var(--sun);color:var(--ink)}
+.sb button:hover{background:#F5B900}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);padding:6px 14px;border-radius:999px;font-weight:500}
+.chip:hover{background:var(--bg)}
+.chip.on,.chip.on:hover{background:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.pc{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.tile{height:130px;display:grid;place-items:center;font-size:56px}
+.pc .b{padding:14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pc h3{font-size:18px}
+.mut{color:var(--mut);font-size:14px}
+.price{font:800 22px 'Bricolage Grotesque',sans-serif}
+.stock{font-size:13px;font-weight:700;color:var(--grn)}
+.stock.low{color:var(--red)}.stock.out{color:var(--mut)}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.qty button{background:#fff;color:var(--ink);border-radius:0;padding:6px 11px}
+.qty button:hover{background:var(--bg)}
+.qty span{min-width:30px;text-align:center;font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.mt{margin-top:auto;padding-top:10px}
+.cartwrap{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start}
+@media(max-width:860px){.cartwrap{grid-template-columns:1fr}}
+.ci{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ci .tile{height:56px;width:56px;font-size:28px;border-radius:12px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .w{grid-column:1/-1}.form input{width:100%}
+.steps{display:flex;gap:6px;margin:12px 0 4px}
+.steps b{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps b.d{background:var(--blue)}
+.sl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.tag{padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--line)}
+.t-PENDING{background:#FFF3CC;color:#7A5A00}.t-CONFIRMED{background:#E0E6FF;color:#1D2FC4}
+.t-SHIPPED{background:#E8DEFF;color:#5B2DB8}.t-DELIVERED{background:#D9F5E4;color:#0B6B33}
+.t-CANCELLED{background:#FDECEC;color:#B4262B}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--mut);font-weight:500;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:12px 0 20px}
+.stat b{display:block;font:800 30px 'Bricolage Grotesque',sans-serif}
+.bar{display:grid;grid-template-columns:110px 1fr 90px;gap:10px;align-items:center;margin:8px 0}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--blue)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.two form{display:grid;gap:10px}
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;max-width:340px;border-left:5px solid var(--blue);animation:in .25s}
+.toast.ok{border-color:var(--grn)}.toast.err{border-color:var(--red)}
+@keyframes in{from{transform:translateY(12px);opacity:0}}
+.ov{position:fixed;inset:0;background:rgba(14,27,77,.5);display:grid;place-items:center;z-index:50;padding:16px}
+.ov .card{width:100%;max-width:380px;display:grid;gap:10px}
+.sk{height:250px;border-radius:16px;background:linear-gradient(90deg,#E9ECFA,#F6F7FD,#E9ECFA);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media(max-width:700px){header{flex-wrap:wrap}.hero{padding:28px 20px}.hero::after{width:150px;height:150px;right:-40px;top:-40px;font-size:48px;padding:40px 0 0}.form{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" onclick="go('products')"><i></i>ShopSphere</div>
+  <nav id="nav"></nav>
+  <div id="who" class="row"></div>
+</header>
+<main id="view"></main>
+<div id="toasts"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+/* ===== state & helpers ===== */
+const rd = () => { try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch (e) { return null; } };
+const S = { access: localStorage.getItem('access'), refresh: localStorage.getItem('refresh'), user: rd(), socket: null, view: 'products', pq: { page: 1 }, ost: '', cc: 0 };
+const el = (i) => document.getElementById(i);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const role = () => (S.user ? S.user.role : null);
+const setView = (h) => { el('view').innerHTML = h; };
+const fmt = (d) => new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+function persist() {
+  [['access', S.access], ['refresh', S.refresh]].forEach(([k, v]) => v ? localStorage.setItem(k, v) : localStorage.removeItem(k));
+  S.user ? localStorage.setItem('user', JSON.stringify(S.user)) : localStorage.removeItem('user');
+}
+function toast(m, t = 'info') {
+  const d = document.createElement('div'); d.className = 'toast ' + t; d.textContent = m; el('toasts').appendChild(d);
+  setTimeout(() => d.remove(), 4500);
+}
+async function run(fn, ...a) { try { await fn(...a); } catch (e) { toast(e.message || 'Something went wrong', 'err'); } }
+
+const TINTS = ['#DCE3FF', '#FFF0BF', '#D9F5E4', '#FFE1D6', '#EBDDFF', '#D6F1F7'];
+const EMO = [[/electron|gadget/i, '🎧'], [/fashion|cloth|wear/i, '👕'], [/book/i, '📚'], [/home|kitchen/i, '🏠'], [/sport|fit/i, '⚽'], [/beauty/i, '💄']];
+function tile(p) {
+  const n = p.category ? p.category.name : '';
+  const e = (EMO.find((x) => x[0].test(n)) || [0, '🛍️'])[1];
+  const h = [...n].reduce((a, c) => a + c.charCodeAt(0), 0) % TINTS.length;
+  const im = p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : '';
+  return `<div class="tile" style="background:${TINTS[h]};position:relative;overflow:hidden">${e}${im}</div>`;
+}
+
+/* ===== api ===== */
+async function refreshTokens() {
+  try {
+    const r = await fetch('/api/auth/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: S.refresh }) });
+    if (!r.ok) return false;
+    const d = await r.json(); S.access = d.accessToken; S.refresh = d.refreshToken; persist(); return true;
+  } catch (e) { return false; }
+}
+async function api(path, o = {}, retry = true) {
+  const { method = 'GET', body, auth = true } = o;
+  const h = { 'Content-Type': 'application/json' };
+  if (auth && S.access) h.Authorization = 'Bearer ' + S.access;
+  const res = await fetch('/api' + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
+  let d = {}; try { d = await res.json(); } catch (e) { /* no body */ }
+  if (res.status === 401 && auth && retry && S.refresh && !path.startsWith('/auth/')) {
+    if (await refreshTokens()) return api(path, o, false);
+    forceLogout(); throw new Error('Session expired. Log in again.');
+  }
+  if (!res.ok) throw new Error(d.message || 'Request failed (' + res.status + ')');
+  return d;
+}
+
+/* ===== socket ===== */
+function connectSocket() {
+  if (S.socket) { S.socket.disconnect(); S.socket = null; }
+  if (!S.access) return;
+  S.socket = io({ auth: (cb) => cb({ token: S.access }) });
+  S.socket.on('orderStatusUpdated', (p) => { toast('📦 ' + p.message); if (S.view === 'myorders') go('myorders'); });
+  S.socket.on('lowStockAlert', (p) => toast('⚠️ Low stock: ' + p.name + ' (' + p.stock + ' left)', 'err'));
+  S.socket.on('newOrder', (p) => { toast('🛍️ New order for ' + money(p.totalAmount), 'ok'); if (S.view === 'orders') go('orders'); });
+}
+
+/* ===== nav ===== */
+async function cartCount() {
+  if (role() !== 'customer') { S.cc = 0; return renderNav(); }
+  try { S.cc = (await api('/cart')).data.totalItems; } catch (e) { /* ignore */ }
+  renderNav();
+}
+function tabs() {
+  const r = role(), t = [['products', 'Shop']];
+  if (r === 'customer') t.push(['cart', 'Cart' + (S.cc ? `<span class="bd">${S.cc}</span>` : '')], ['myorders', 'My orders']);
+  if (r === 'seller' || r === 'admin') t.push(['manage', 'Products'], ['orders', 'Orders'], ['reports', 'Reports']);
+  if (r === 'admin') t.push(['categories', 'Categories'], ['users', 'Users']);
+  if (S.user) t.push(['profile', 'Profile']);
+  return t;
+}
+function renderNav() {
+  el('nav').innerHTML = tabs().map(([k, l]) => `<button class="${S.view === k ? 'on' : ''}" onclick="go('${k}')">${l}</button>`).join('');
+  el('who').innerHTML = S.user
+    ? `<span class="mut">${esc(S.user.name)} · ${esc(S.user.role)}</span><button class="ghost" onclick="run(logout)">Log out</button>`
+    : `<button onclick="go('login')">Log in</button>`;
+}
+const VIEWS = { login: vLogin, products: vProducts, cart: vCart, myorders: vMyOrders, manage: vManage, orders: vOrders, reports: vReports, categories: vCategories, users: vUsers, profile: vProfile };
+async function go(v) {
+  S.view = v; renderNav();
+  setView('<div class="grid">' + '<div class="sk"></div>'.repeat(6) + '</div>');
+  try { await VIEWS[v](); } catch (e) { setView(`<div class="card"><b>Something went wrong.</b><p class="mut">${esc(e.message)}</p></div>`); }
+  window.scrollTo(0, 0);
+}
+
+/* ===== auth ===== */
+function vLogin() {
+  setView(`<div class="two">
+  <div class="card"><h2>Log in</h2><form onsubmit="event.preventDefault();run(doLogin)">
+    <input id="l_email" type="email" aria-label="Email" placeholder="Email" required>
+    <input id="l_pass" type="password" aria-label="Password" placeholder="Password" required>
+    <button>Log in</button>
+    <div class="row"><span class="mut">Try a demo account:</span>
+      <button type="button" class="ghost" onclick="demo('customer@example.com','Customer@123')">Customer</button>
+      <button type="button" class="ghost" onclick="demo('seller@example.com','Seller@123')">Seller</button>
+      <button type="button" class="ghost" onclick="demo('admin@example.com','Admin@123')">Admin</button></div>
+  </form></div>
+  <div class="card"><h2>Create account</h2><form onsubmit="event.preventDefault();run(doRegister)">
+    <input id="r_name" aria-label="Name" placeholder="Full name" required minlength="2">
+    <input id="r_email" type="email" aria-label="Email" placeholder="Email" required>
+    <input id="r_pass" type="password" aria-label="Password" placeholder="Password (min 6 characters)" required minlength="6">
+    <select id="r_role" aria-label="Account type"><option value="customer">I want to buy</option><option value="seller">I want to sell</option></select>
+    <button>Create account</button></form></div></div>`);
+}
+function demo(e, p) { el('l_email').value = e; el('l_pass').value = p; }
+async function startSession(d) {
+  S.access = d.accessToken; S.refresh = d.refreshToken; S.user = d.user; persist(); connectSocket(); await cartCount();
+}
+async function doLogin() {
+  await startSession(await api('/auth/login', { method: 'POST', auth: false, body: { email: el('l_email').value.trim(), password: el('l_pass').value } }));
+  toast('Welcome back, ' + S.user.name, 'ok'); go('products');
+}
+async function doRegister() {
+  const email = el('r_email').value.trim(), password = el('r_pass').value;
+  await api('/auth/register', { method: 'POST', auth: false, body: { name: el('r_name').value.trim(), email, password, role: el('r_role').value } });
+  await startSession(await api('/auth/login', { method: 'POST', auth: false, body: { email, password } }));
+  toast('Account created', 'ok'); go('products');
+}
+function clearSession() { S.access = S.refresh = S.user = null; S.cc = 0; persist(); if (S.socket) { S.socket.disconnect(); S.socket = null; } }
+async function logout() {
+  try { if (S.refresh) await api('/auth/logout', { method: 'POST', auth: false, body: { refreshToken: S.refresh } }); } catch (e) { /* ignore */ }
+  clearSession(); toast('Logged out'); go('products');
+}
+function forceLogout() { clearSession(); toast('Session expired. Log in again.', 'err'); go('login'); }
+
+/* ===== shop ===== */
+async function vProducts() {
+  const cats = (await api('/categories', { auth: false })).data, q = S.pq, qs = new URLSearchParams({ page: q.page || 1, limit: 8 });
+  ['search', 'category', 'minPrice', 'maxPrice', 'sort'].forEach((k) => { if (q[k]) qs.set(k, q[k]); });
+  const res = await api('/products?' + qs, { auth: false }), pg = res.pagination;
+  const sorts = [['', 'Best match'], ['price_asc', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['newest', 'Newest'], ['name', 'Name A–Z']];
+  const cards = res.data.map((p) => `<div class="card pc">${tile(p)}<div class="b">
+    <h3>${esc(p.name)}</h3><div class="mut">${esc(p.category ? p.category.name : 'Uncategorized')} · ${esc(p.seller ? p.seller.name : 'Seller')}</div>
+    <div class="mut">${esc(p.description)}</div><div class="price">${money(p.price)}</div>
+    <div class="stock ${p.stock === 0 ? 'out' : p.stock < 5 ? 'low' : ''}">${p.stock === 0 ? 'Out of stock' : p.stock < 5 ? 'Only ' + p.stock + ' left' : 'In stock'}</div>
+    <div class="mt">${role() === 'customer' && p.stock > 0
+      ? `<div class="row"><div class="qty"><button onclick="step('${p._id}',-1,${p.stock})" aria-label="Decrease">−</button><span id="q-${p._id}">1</span><button onclick="step('${p._id}',1,${p.stock})" aria-label="Increase">+</button></div><button onclick="run(addToCart,'${p._id}')">Add to cart</button></div>`
+      : !S.user ? '<button class="ghost" onclick="go(\'login\')">Log in to buy</button>' : ''}</div></div></div>`).join('');
+  setView(`<section class="hero"><h1>Shop what's in stock, right now.</h1><p>Live inventory from sellers across India. Search, add to cart and check out in a minute.</p>
+    <form class="sb" onsubmit="event.preventDefault();applyFilters()"><input id="f_search" aria-label="Search products" placeholder="Search products" value="${esc(q.search || '')}"><button>Search</button></form></section>
+    <div class="chips"><button class="chip ${!q.category ? 'on' : ''}" onclick="setCat('')">All</button>${cats.map((c) => `<button class="chip ${q.category === c._id ? 'on' : ''}" onclick="setCat('${c._id}')">${esc(c.name)}</button>`).join('')}</div>
+    <div class="row" style="margin-bottom:16px"><input id="f_min" type="number" min="0" aria-label="Minimum price" placeholder="Min ₹" style="width:110px" value="${esc(q.minPrice || '')}">
+      <input id="f_max" type="number" min="0" aria-label="Maximum price" placeholder="Max ₹" style="width:110px" value="${esc(q.maxPrice || '')}">
+      <select id="f_sort" aria-label="Sort by">${sorts.map(([v, l]) => `<option value="${v}" ${(q.sort || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <button onclick="applyFilters()">Apply</button><button class="ghost" onclick="S.pq={page:1};go('products')">Clear</button></div>
+    ${cards ? `<div class="grid">${cards}</div>` : '<div class="card"><b>No products match.</b><p class="mut">Try a different search or clear the filters.</p></div>'}
+    <div class="row" style="justify-content:center;margin-top:20px"><button class="ghost" ${pg.page <= 1 ? 'disabled' : ''} onclick="S.pq.page=${pg.page - 1};go('products')">Previous</button>
+      <span class="mut">Page ${pg.page} of ${Math.max(pg.pages, 1)}</span><button class="ghost" ${pg.page >= pg.pages ? 'disabled' : ''} onclick="S.pq.page=${pg.page + 1};go('products')">Next</button></div>`);
+}
+function applyFilters() {
+  S.pq = { page: 1, search: el('f_search') ? el('f_search').value.trim() : S.pq.search, category: S.pq.category, minPrice: el('f_min').value, maxPrice: el('f_max').value, sort: el('f_sort').value };
+  go('products');
+}
+function setCat(id) { S.pq.category = id; S.pq.page = 1; go('products'); }
+function step(id, d, max) { const s = el('q-' + id); s.textContent = Math.min(max, Math.max(1, +s.textContent + d)); }
+async function addToCart(id) {
+  await api('/cart/items', { method: 'POST', body: { productId: id, quantity: +el('q-' + id).textContent } });
+  toast('Added to cart', 'ok'); cartCount();
+}
+
+/* ===== cart ===== */
+async function vCart() {
+  const c = (await api('/cart')).data; S.cc = c.totalItems; renderNav();
+  if (!c.items.length) return setView(`<h2>Your cart</h2><div class="card"><b>Your cart is empty.</b><p class="mut">Add something from the shop to get started.</p><button onclick="go('products')">Browse products</button></div>`);
+  const rows = c.items.map((i) => `<div class="ci">${tile(i.product)}<div><b>${esc(i.product.name)}</b><div class="mut">${money(i.product.price)} each</div>
+    <div class="row" style="margin-top:6px"><div class="qty"><button onclick="run(setQty,'${i.product._id}',${i.quantity - 1},${i.product.stock})" aria-label="Decrease">−</button><span>${i.quantity}</span><button onclick="run(setQty,'${i.product._id}',${i.quantity + 1},${i.product.stock})" aria-label="Increase">+</button></div>
+    <button class="del" onclick="run(rmCart,'${i.product._id}')">Remove</button></div></div><b>${money(i.subtotal)}</b></div>`).join('');
+  const f = (k, ph, v = '', w = '') => `<input id="sa_${k}" class="${w}" aria-label="${ph}" placeholder="${ph}" value="${v}">`;
+  setView(`<h2>Your cart</h2><div class="cartwrap"><div class="card">${rows}</div>
+    <div class="card" style="display:grid;gap:12px"><div class="row spread"><span>Total (${c.totalItems} items)</span><span class="price">${money(c.totalAmount)}</span></div>
+    <h3>Delivery address</h3><div class="form">${f('fullName', 'Full name', '', 'w')}${f('phone', 'Phone')}${f('postalCode', 'PIN code')}${f('addressLine', 'Address', '', 'w')}${f('city', 'City')}${f('state', 'State')}${f('country', 'Country', 'India', 'w')}</div>
+    <button onclick="run(checkout)">Place order</button><span class="mut">Payment is simulated. Nothing is charged.</span></div></div>`);
+}
+async function setQty(id, q, max) {
+  if (q < 1) return;
+  if (q > max) throw new Error('Only ' + max + ' in stock');
+  await api('/cart/items/' + id, { method: 'PATCH', body: { quantity: q } }); go('cart');
+}
+async function rmCart(id) { await api('/cart/items/' + id, { method: 'DELETE' }); toast('Removed from cart'); go('cart'); }
+async function checkout() {
+  const a = {};
+  ['fullName', 'phone', 'addressLine', 'city', 'state', 'postalCode', 'country'].forEach((k) => { const v = el('sa_' + k).value.trim(); if (v) a[k] = v; });
+  await api('/orders', { method: 'POST', body: { shippingAddress: a } });
+  toast('Order placed', 'ok'); S.cc = 0; go('myorders');
+}
+
+/* ===== orders ===== */
+const FLOW = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED'];
+function orderCard(o, mgr) {
+  const a = o.shippingAddress || {}, idx = FLOW.indexOf(o.status);
+  const total = mgr && o.sellerTotal !== undefined ? `Your items ${money(o.sellerTotal)} of ${money(o.totalAmount)}` : money(o.totalAmount);
+  const prog = o.status === 'CANCELLED' ? '' : `<div class="steps">${FLOW.map((s, i) => `<b class="${i <= idx ? 'd' : ''}"></b>`).join('')}</div><div class="sl">${FLOW.map((s) => `<span>${s[0] + s.slice(1).toLowerCase()}</span>`).join('')}</div>`;
+  return `<div class="card" style="margin-bottom:14px"><div class="row spread"><b>Order #${esc(String(o._id).slice(-6))}</b><span class="tag t-${o.status}">${o.status}</span></div>
+    <div class="mut">${fmt(o.createdAt)}${mgr ? ' · ' + esc(o.customer ? o.customer.name + ' (' + o.customer.email + ')' : 'Deleted user') : ''}</div>${prog}
+    <ul style="padding-left:18px;margin:12px 0">${o.items.map((i) => `<li>${esc(i.name)} × ${i.quantity} at ${money(i.price)}</li>`).join('')}</ul>
+    <div class="row spread"><b>${total}</b><span class="mut">${esc(a.fullName)}, ${esc(a.city)}, ${esc(a.state)} ${esc(a.postalCode)}</span></div>
+    ${mgr ? `<div class="row" style="margin-top:12px"><select id="st-${o._id}" aria-label="Order status">${[...FLOW, 'CANCELLED'].map((s) => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select><button onclick="run(updStatus,'${o._id}')">Update status</button></div>` : ''}</div>`;
+}
+async function vMyOrders() {
+  const r = await api('/orders/my?limit=50');
+  setView('<h2>My orders</h2>' + (r.data.map((o) => orderCard(o, false)).join('') || `<div class="card"><b>No orders yet.</b><p class="mut">Your orders will show up here.</p><button onclick="go('products')">Start shopping</button></div>`));
+}
+async function vOrders() {
+  const r = await api('/orders?limit=50' + (S.ost ? '&status=' + S.ost : ''));
+  setView(`<h2>Orders</h2><div class="chips">${['', ...FLOW, 'CANCELLED'].map((s) => `<button class="chip ${S.ost === s ? 'on' : ''}" onclick="S.ost='${s}';go('orders')">${s ? s[0] + s.slice(1).toLowerCase() : 'All'}</button>`).join('')}</div>`
+    + (r.data.map((o) => orderCard(o, true)).join('') || '<div class="card"><b>No orders found.</b></div>'));
+}
+async function updStatus(id) {
+  await api('/orders/' + id + '/status', { method: 'PATCH', body: { status: el('st-' + id).value } }); toast('Order status updated', 'ok'); go('orders');
+}
+
+/* ===== manage products ===== */
+async function vManage() {
+  const cats = (await api('/categories', { auth: false })).data, res = await api('/products?limit=100&sort=newest', { auth: false });
+  const mine = role() === 'admin' ? res.data : res.data.filter((p) => p.seller && String(p.seller._id) === String(S.user._id));
+  const rows = mine.map((p) => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.category ? p.category.name : '-')}</td><td>${money(p.price)}</td><td class="stock ${p.stock < 5 ? 'low' : ''}">${p.stock}</td>
+    <td class="row"><button class="ghost" onclick="editModal('${p._id}',${p.price},${p.stock})">Edit</button><button class="del" onclick="run(delProduct,'${p._id}')">Delete</button></td></tr>`).join('');
+  setView(`<h2>Products</h2><div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">Add a product</h3><div class="row">
+    <input id="p_name" aria-label="Name" placeholder="Name"><input id="p_price" type="number" min="0" aria-label="Price" placeholder="Price ₹" style="width:120px"><input id="p_stock" type="number" min="0" aria-label="Stock" placeholder="Stock" style="width:100px">
+    <select id="p_cat" aria-label="Category"><option value="">Category</option>${cats.map((c) => `<option value="${c._id}">${esc(c.name)}</option>`).join('')}</select>
+    <input id="p_desc" aria-label="Description" placeholder="Description" style="flex:1;min-width:160px"><input id="p_img" aria-label="Image URL" placeholder="Image URL (optional)" style="flex:1;min-width:160px"><button onclick="run(createProduct)">Add product</button></div></div>
+    <div class="card tw"><table><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr>${rows || '<tr><td colspan="5" class="mut">No products yet. Add your first one above.</td></tr>'}</table></div>`);
+}
+async function createProduct() {
+  const b = { name: el('p_name').value.trim(), price: el('p_price').value, stock: el('p_stock').value, category: el('p_cat').value, description: el('p_desc').value.trim(), image: el('p_img').value.trim() };
+  if (!b.description) delete b.description;
+  if (!b.image) delete b.image;
+  await api('/products', { method: 'POST', body: b }); toast('Product added', 'ok'); go('manage');
+}
+function editModal(id, price, stock) {
+  const o = document.createElement('div'); o.className = 'ov'; o.id = 'modal';
+  o.innerHTML = `<div class="card"><h3>Edit product</h3><input id="e_price" type="number" min="0" aria-label="Price" value="${price}"><input id="e_stock" type="number" min="0" aria-label="Stock" value="${stock}">
+    <div class="row"><button onclick="run(saveEdit,'${id}')">Save changes</button><button class="ghost" onclick="el('modal').remove()">Cancel</button></div></div>`;
+  document.body.appendChild(o);
+}
+async function saveEdit(id) {
+  await api('/products/' + id, { method: 'PATCH', body: { price: Number(el('e_price').value), stock: Number(el('e_stock').value) } });
+  el('modal').remove(); toast('Product updated', 'ok'); go('manage');
+}
+async function delProduct(id) { if (!confirm('Delete this product?')) return; await api('/products/' + id, { method: 'DELETE' }); toast('Product deleted'); go('manage'); }
+
+/* ===== reports ===== */
+async function vReports() {
+  const [s, i] = await Promise.all([api('/reports/sales'), api('/reports/inventory')]), sd = s.data, id = i.data;
+  const max = Math.max(1, ...sd.categoryWiseSales.map((c) => c.revenue));
+  const T = (h, rows, empty) => `<div class="card tw" style="margin-bottom:16px"><table><tr>${h.map((x) => `<th>${x}</th>`).join('')}</tr>${rows || `<tr><td colspan="${h.length}" class="mut">${empty}</td></tr>`}</table></div>`;
+  setView(`<h2>Sales</h2><div class="stats"><div class="card stat"><span class="mut">Revenue</span><b>${money(sd.totalRevenue)}</b></div>
+    <div class="card stat"><span class="mut">Orders</span><b>${sd.totalOrders}</b></div><div class="card stat"><span class="mut">Units sold</span><b>${sd.unitsSold}</b></div></div>
+    <div class="card" style="margin-bottom:24px"><h3 style="margin-bottom:6px">Revenue by category</h3>${sd.categoryWiseSales.map((c) => `<div class="bar"><span>${esc(c.category)}</span><i style="width:${Math.max(3, c.revenue / max * 100)}%"></i><b>${money(c.revenue)}</b></div>`).join('') || '<p class="mut">No sales yet.</p>'}</div>
+    <h2>Inventory</h2><h3 style="margin-bottom:8px">Best sellers</h3>
+    ${T(['Product', 'Units sold', 'Revenue', 'In stock'], id.bestSellingProducts.map((p) => `<tr><td>${esc(p.name)}</td><td>${p.unitsSold}</td><td>${money(p.revenue)}</td><td>${p.currentStock == null ? '-' : p.currentStock}</td></tr>`).join(''), 'No sales yet.')}
+    <h3 style="margin-bottom:8px">Low stock (under ${id.lowStockThreshold})</h3>
+    ${T(['Product', 'Category', 'Stock', 'Price'], id.lowStockProducts.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.category || '-')}</td><td class="stock low">${p.stock}</td><td>${money(p.price)}</td></tr>`).join(''), 'Every product is well stocked.')}`);
+}
+
+/* ===== admin ===== */
+async function vCategories() {
+  const cats = (await api('/categories', { auth: false })).data;
+  setView(`<h2>Categories</h2><div class="card row" style="margin-bottom:16px"><input id="c_name" aria-label="Name" placeholder="Category name"><input id="c_desc" aria-label="Description" placeholder="Description" style="flex:1"><button onclick="run(createCategory)">Add category</button></div>
+    <div class="card tw"><table><tr><th>Name</th><th>Description</th><th></th></tr>${cats.map((c) => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.description)}</td><td><button class="del" onclick="run(delCategory,'${c._id}')">Delete</button></td></tr>`).join('') || '<tr><td colspan="3" class="mut">No categories yet.</td></tr>'}</table></div>`);
+}
+async function createCategory() {
+  const b = { name: el('c_name').value.trim() }, d = el('c_desc').value.trim(); if (d) b.description = d;
+  await api('/categories', { method: 'POST', body: b }); toast('Category added', 'ok'); go('categories');
+}
+async function delCategory(id) { if (!confirm('Delete this category?')) return; await api('/categories/' + id, { method: 'DELETE' }); toast('Category deleted'); go('categories'); }
+async function vUsers() {
+  const r = await api('/users?limit=100');
+  setView(`<h2>Users (${r.pagination.total})</h2><div class="card tw"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr>${r.data.map((u) => `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td><span class="tag">${esc(u.role)}</span></td><td>${fmt(u.createdAt)}</td></tr>`).join('')}</table></div>`);
+}
+
+/* ===== profile ===== */
+async function vProfile() {
+  const u = (await api('/users/me')).data;
+  setView(`<h2>Profile</h2><div class="card" style="max-width:420px"><form style="display:grid;gap:10px" onsubmit="event.preventDefault();run(saveProfile)">
+    <span class="mut">Account type: ${esc(u.role)}</span><input id="u_name" aria-label="Name" value="${esc(u.name)}"><input id="u_email" type="email" aria-label="Email" value="${esc(u.email)}">
+    <input id="u_pass" type="password" minlength="6" aria-label="New password" placeholder="New password (optional)"><button>Save changes</button></form></div>`);
+}
+async function saveProfile() {
+  const b = { name: el('u_name').value.trim(), email: el('u_email').value.trim() }, pw = el('u_pass').value; if (pw) b.password = pw;
+  S.user = (await api('/users/me', { method: 'PATCH', body: b })).data; persist(); renderNav(); toast('Profile updated', 'ok');
+}
+
+/* ===== init ===== */
+if (S.user && S.access) { connectSocket(); cartCount(); }
+go('products');
+</script>
+</body>
+</html>

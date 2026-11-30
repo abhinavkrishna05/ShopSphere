@@ -39,6 +39,12 @@ const productSchema = new mongoose.Schema(
       ref: 'User',
       required: [true, 'Seller is required'],
     },
+    image: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [500, 'Image URL cannot exceed 500 characters'],
+    },
   },
   { timestamps: true }
 );

@@ -7,7 +7,7 @@ const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const formatCart = async (customerId) => {
   const cart = await Cart.findOne({ customer: customerId }).populate(
     'items.product',
-    'name price stock seller'
+    'name price stock seller image'
   );
 
   if (!cart) return { items: [], totalAmount: 0, totalItems: 0 };

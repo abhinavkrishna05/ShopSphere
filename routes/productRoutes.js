@@ -15,6 +15,7 @@ const createSchema = {
   price: { type: 'number', required: true, min: 0 },
   stock: { type: 'number', required: true, min: 0, integer: true },
   category: { type: 'objectId', required: true },
+  image: { type: 'string', maxLength: 500 },
 };
 
 router.get('/', getProducts);
